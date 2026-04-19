@@ -18,7 +18,7 @@ export default function FilePanel({ token }) {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [contextMenu, setContextMenu] = useState(null); // { x, y, entry }
+  const [contextMenu, setContextMenu] = useState(null);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -45,7 +45,6 @@ export default function FilePanel({ token }) {
     }
   }, [token]);
 
-  // Load home directory on mount
   useEffect(() => {
     fetch('/api/files', { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
@@ -106,17 +105,12 @@ export default function FilePanel({ token }) {
 
   return (
     <div className="flex flex-col h-full bg-white border-l border-gray-200 w-80 flex-shrink-0 text-sm">
-      {/* Header */}
       <div className="px-3 py-2 border-b border-gray-200 font-semibold text-gray-700 flex-shrink-0">
         文件管理
       </div>
 
-      {/* Breadcrumb */}
       <div className="px-3 py-1.5 border-b border-gray-100 flex flex-wrap gap-1 text-xs text-gray-500 flex-shrink-0 min-h-[32px] items-center">
-        <button
-          onClick={() => handleNavigate('/')}
-          className="hover:text-blue-600 hover:underline"
-        >
+        <button onClick={() => handleNavigate('/')} className="hover:text-blue-600 hover:underline">
           /
         </button>
         {crumbs.map((c, i) => (
@@ -132,7 +126,6 @@ export default function FilePanel({ token }) {
         ))}
       </div>
 
-      {/* Toolbar */}
       <div className="px-3 py-1.5 border-b border-gray-100 flex gap-2 flex-shrink-0">
         <button
           onClick={() => { setCreatingFolder(true); setNewFolderName(''); }}
@@ -147,16 +140,9 @@ export default function FilePanel({ token }) {
         >
           {uploading ? '上传中…' : '↑ 上传'}
         </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          className="hidden"
-          onChange={handleUpload}
-        />
+        <input ref={fileInputRef} type="file" multiple className="hidden" onChange={handleUpload} />
       </div>
 
-      {/* Inline new folder input */}
       {creatingFolder && (
         <div className="px-3 py-2 border-b border-gray-100 flex gap-2 flex-shrink-0">
           <input
@@ -170,33 +156,22 @@ export default function FilePanel({ token }) {
             placeholder="文件夹名称"
             className="flex-1 border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500"
           />
-          <button
-            onClick={handleCreateFolder}
-            className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-500"
-          >
+          <button onClick={handleCreateFolder} className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-500">
             确定
           </button>
-          <button
-            onClick={() => setCreatingFolder(false)}
-            className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
-          >
+          <button onClick={() => setCreatingFolder(false)} className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
             取消
           </button>
         </div>
       )}
 
-      {/* File list */}
       <div className="flex-1 overflow-y-auto">
-        {loading && (
-          <div className="px-3 py-4 text-xs text-gray-400 text-center">加载中…</div>
-        )}
-        {error && (
-          <div className="px-3 py-2 text-xs text-red-500">{error}</div>
-        )}
+        {loading && <div className="px-3 py-4 text-xs text-gray-400 text-center">加载中…</div>}
+        {error && <div className="px-3 py-2 text-xs text-red-500">{error}</div>}
         {!loading && !error && (
           <table className="w-full">
             <tbody>
-              {currentPath !== '/' && (
+              {currentPath && currentPath !== '/' && (
                 <tr
                   className="hover:bg-gray-50 cursor-pointer"
                   onClick={() => handleNavigate(currentPath.split('/').slice(0, -1).join('/') || '/')}
@@ -219,7 +194,7 @@ export default function FilePanel({ token }) {
                   <td className="px-3 py-1.5 text-gray-400 whitespace-nowrap">{formatTime(entry.mtime)}</td>
                 </tr>
               ))}
-              {entries.length === 0 && !loading && (
+              {entries.length === 0 && (
                 <tr>
                   <td colSpan={3} className="px-3 py-4 text-xs text-gray-400 text-center">空目录</td>
                 </tr>
@@ -229,7 +204,6 @@ export default function FilePanel({ token }) {
         )}
       </div>
 
-      {/* Context menu */}
       {contextMenu && (
         <FileContextMenu
           x={contextMenu.x}
