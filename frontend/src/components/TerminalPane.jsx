@@ -4,7 +4,7 @@ import { FitAddon } from 'xterm-addon-fit';
 import { io } from 'socket.io-client';
 import 'xterm/css/xterm.css';
 
-export default function TerminalPane({ sessionId, onSessionCreated, onStatusUpdate }) {
+export default function TerminalPane({ sessionId, onSessionCreated, onStatusUpdate, isVisible }) {
   const containerRef = useRef(null);
   const termRef = useRef(null);
   const fitAddonRef = useRef(null);
@@ -68,7 +68,7 @@ export default function TerminalPane({ sessionId, onSessionCreated, onStatusUpda
   }, []);
 
   useEffect(() => {
-    if (fitAddonRef.current && termRef.current) {
+    if (isVisible && fitAddonRef.current && termRef.current) {
       setTimeout(() => {
         fitAddonRef.current.fit();
         socketRef.current?.emit('resize', {
@@ -77,7 +77,7 @@ export default function TerminalPane({ sessionId, onSessionCreated, onStatusUpda
         });
       }, 50);
     }
-  }, []);
+  }, [isVisible]);
 
   return (
     <div ref={containerRef} className="w-full h-full" />

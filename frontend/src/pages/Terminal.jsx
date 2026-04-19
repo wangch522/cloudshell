@@ -121,6 +121,17 @@ export default function Terminal() {
             </div>
           )}
         </main>
+        {/* Keep TerminalPanes mounted but hidden to preserve scrollback */}
+        <div className="hidden">
+          {tabs.map((tab) => (
+            <TerminalPane
+              key={tab.id}
+              sessionId={tab.sessionId}
+              onSessionCreated={(sid) => handleSessionCreated(tab.id, sid)}
+              onStatusUpdate={handleStatusUpdate}
+            />
+          ))}
+        </div>
       </div>
     );
   }
@@ -171,13 +182,22 @@ export default function Terminal() {
       </header>
 
       <div className="flex-1 overflow-hidden flex">
-        <div className="flex-1 overflow-hidden">
-          <TerminalPane
-            key={openedTabId}
-            sessionId={openedTab?.sessionId}
-            onSessionCreated={(sid) => handleSessionCreated(openedTabId, sid)}
-            onStatusUpdate={handleStatusUpdate}
-          />
+        <div className="flex-1 overflow-hidden relative">
+          {tabs.map((tab) => (
+            <div
+              key={tab.id}
+              className="absolute inset-0"
+              style={{ display: tab.id === openedTabId ? 'block' : 'none' }}
+            >
+              <TerminalPane
+                key={tab.id}
+                sessionId={tab.sessionId}
+                onSessionCreated={(sid) => handleSessionCreated(tab.id, sid)}
+                onStatusUpdate={handleStatusUpdate}
+                isVisible={tab.id === openedTabId}
+              />
+            </div>
+          ))}
         </div>
         {filePanelOpen && <FilePanel token={token} />}
       </div>
