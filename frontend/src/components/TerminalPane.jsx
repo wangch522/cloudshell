@@ -4,7 +4,7 @@ import { FitAddon } from 'xterm-addon-fit';
 import { io } from 'socket.io-client';
 import 'xterm/css/xterm.css';
 
-export default function TerminalPane({ sessionId, isActive, onSessionCreated, onClose }) {
+export default function TerminalPane({ sessionId, onSessionCreated, onStatusUpdate }) {
   const containerRef = useRef(null);
   const termRef = useRef(null);
   const fitAddonRef = useRef(null);
@@ -43,8 +43,13 @@ export default function TerminalPane({ sessionId, isActive, onSessionCreated, on
 
     socket.on('output', (data) => term.write(data));
 
+    socket.on('session-status', (data) => {
+      onStatusUpdate?.(data);
+    });
+
     socket.on('connect_error', () => {
       term.writeln('\r\n\x1b[31mAuthentication failed. Please refresh.\x1b[0m');
+      onStatusUpdate?.({ sessionId: sessionIdRef.current, status: 'disconnected', cwd: '', lastLine: '', lastActive: Date.now() });
     });
 
     term.onData((data) => socket.emit('input', data));
@@ -62,9 +67,8 @@ export default function TerminalPane({ sessionId, isActive, onSessionCreated, on
     };
   }, []);
 
-  // Re-fit when tab becomes active
   useEffect(() => {
-    if (isActive && fitAddonRef.current && termRef.current) {
+    if (fitAddonRef.current && termRef.current) {
       setTimeout(() => {
         fitAddonRef.current.fit();
         socketRef.current?.emit('resize', {
@@ -73,13 +77,9 @@ export default function TerminalPane({ sessionId, isActive, onSessionCreated, on
         });
       }, 50);
     }
-  }, [isActive]);
+  }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className="w-full h-full"
-      style={{ display: isActive ? 'block' : 'none' }}
-    />
+    <div ref={containerRef} className="w-full h-full" />
   );
 }
