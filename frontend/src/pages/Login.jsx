@@ -27,29 +27,30 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <div className="bg-gray-900 border border-gray-700 rounded-lg p-8 w-full max-w-sm">
-        <h1 className="text-green-400 text-2xl font-mono font-bold mb-6 text-center">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-8 w-full max-w-sm">
+        <h1 className="text-gray-800 text-2xl font-semibold mb-1 text-center">
           CloudShell
         </h1>
+        <p className="text-gray-400 text-sm text-center mb-6">输入访问密码以继续</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="password"
-            placeholder="Enter access password"
+            placeholder="访问密码"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-gray-800 border border-gray-600 text-gray-100 font-mono px-4 py-2 rounded focus:outline-none focus:border-green-500"
+            className="w-full bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
             autoFocus
           />
           {error && (
-            <p className="text-red-400 font-mono text-sm">{error}</p>
+            <p className="text-red-500 text-sm">{error}</p>
           )}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-green-600 hover:bg-green-500 disabled:bg-gray-700 text-white font-mono py-2 rounded transition-colors"
+            className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-gray-300 text-white py-2 rounded-lg transition-colors font-medium"
           >
-            {loading ? 'Connecting...' : 'Connect'}
+            {loading ? '登录中…' : '登录'}
           </button>
         </form>
       </div>
