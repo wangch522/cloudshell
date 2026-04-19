@@ -134,7 +134,6 @@ export default function Terminal() {
 
   return (
     <div className="flex flex-col h-screen bg-gray-50">
-      {/* Status bar */}
       <header className="bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-3 flex-shrink-0">
         <button
           onClick={handleBack}
@@ -171,7 +170,6 @@ export default function Terminal() {
         </div>
       </header>
 
-      {/* Terminal + optional file panel */}
       <div className="flex-1 overflow-hidden flex">
         <div className="flex-1 overflow-hidden">
           <TerminalPane
