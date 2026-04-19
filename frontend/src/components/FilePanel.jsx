@@ -74,11 +74,16 @@ export default function FilePanel({ token }) {
   async function handleCreateFolder() {
     if (!newFolderName.trim()) return;
     const newPath = currentPath.replace(/\/$/, '') + '/' + newFolderName.trim();
-    await fetch('/api/files/mkdir', {
+    const res = await fetch('/api/files/mkdir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ path: newPath }),
     });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || 'Failed to create folder');
+      return;
+    }
     setCreatingFolder(false);
     setNewFolderName('');
     fetchDir(currentPath);
@@ -88,15 +93,22 @@ export default function FilePanel({ token }) {
     const files = e.target.files;
     if (!files.length) return;
     setUploading(true);
+    setError('');
     const formData = new FormData();
     formData.append('path', currentPath);
     for (const f of files) formData.append('file[]', f);
-    await fetch('/api/files/upload', {
+    const res = await fetch('/api/files/upload', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: formData,
     });
     setUploading(false);
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || 'Upload failed');
+      e.target.value = '';
+      return;
+    }
     fetchDir(currentPath);
     e.target.value = '';
   }
