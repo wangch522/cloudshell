@@ -20,18 +20,18 @@ function requireAuth(req, res, next) {
 // Resolve and validate path stays within HOME
 function safePath(rawPath) {
   const resolved = path.resolve(rawPath || HOME);
-  if (!resolved.startsWith(HOME)) return null;
+  if (resolved !== HOME && !resolved.startsWith(HOME + path.sep)) return null;
   return resolved;
 }
 
 const storage = multer.diskStorage({
   destination(req, file, cb) {
-    const dest = safePath(req.body.path);
+    const dest = safePath(req.query.path || req.body.path);
     if (!dest) return cb(new Error('Invalid path'));
     cb(null, dest);
   },
   filename(req, file, cb) {
-    cb(null, file.originalname);
+    cb(null, path.basename(file.originalname));
   },
 });
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
@@ -68,7 +68,7 @@ router.post('/mkdir', requireAuth, (req, res) => {
 
 // POST /api/files/upload  — upload files (multipart, fields: file[], path)
 router.post('/upload', requireAuth, upload.array('file[]'), (req, res) => {
-  res.json({ ok: true, count: req.files.length });
+  res.json({ ok: true, count: (req.files || []).length });
 });
 
 // GET /api/files/download?path=...  — download single file
@@ -113,6 +113,7 @@ router.post('/move', requireAuth, (req, res) => {
 router.delete('/', requireAuth, (req, res) => {
   const target = safePath(req.query.path);
   if (!target) return res.status(400).json({ error: 'Invalid path' });
+  if (target === HOME) return res.status(400).json({ error: 'Cannot delete home directory' });
   fs.rm(target, { recursive: true, force: true }, (err) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ ok: true });
