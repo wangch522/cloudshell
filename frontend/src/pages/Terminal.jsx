@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import SessionCard from '../components/SessionCard';
 import TerminalPane from '../components/TerminalPane';
+import FilePanel from '../components/FilePanel';
 
 function loadTabs() {
   try {
@@ -27,6 +28,7 @@ export default function Terminal() {
   });
   const [openedTabId, setOpenedTabId] = useState(null);
   const [statuses, setStatuses] = useState({});
+  const [filePanelOpen, setFilePanelOpen] = useState(false);
 
   function updateTabs(newTabs) {
     setTabs(newTabs);
@@ -46,12 +48,16 @@ export default function Terminal() {
 
   function handleBack() {
     setOpenedTabId(null);
+    setFilePanelOpen(false);
   }
 
   function handleClose(id) {
     const newTabs = tabs.filter((t) => t.id !== id);
     updateTabs(newTabs);
-    if (openedTabId === id) setOpenedTabId(null);
+    if (openedTabId === id) {
+      setOpenedTabId(null);
+      setFilePanelOpen(false);
+    }
     setStatuses((prev) => {
       const tab = tabs.find((t) => t.id === id);
       if (!tab?.sessionId) return prev;
@@ -75,12 +81,12 @@ export default function Terminal() {
 
   const openedTab = tabs.find((t) => t.id === openedTabId);
   const openedStatus = openedTab?.sessionId ? statuses[openedTab.sessionId] : null;
+  const token = localStorage.getItem('cloudshell_token') || '';
 
   // Card view
   if (!openedTabId) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col">
-        {/* Navbar */}
         <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
           <span className="text-lg font-semibold text-gray-800">CloudShell</span>
           <button
@@ -90,8 +96,6 @@ export default function Terminal() {
             + 新建终端
           </button>
         </header>
-
-        {/* Card grid */}
         <main className="flex-1 p-6">
           {tabs.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-gray-400">
@@ -147,7 +151,17 @@ export default function Terminal() {
             </span>
           )}
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            onClick={() => setFilePanelOpen((v) => !v)}
+            className={`text-sm px-2 py-1 rounded transition-colors ${
+              filePanelOpen
+                ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
+            }`}
+          >
+            📁 文件
+          </button>
           <button
             onClick={() => handleClose(openedTabId)}
             className="text-gray-400 hover:text-red-500 text-sm px-2 py-1 rounded hover:bg-gray-100 transition-colors"
@@ -157,14 +171,17 @@ export default function Terminal() {
         </div>
       </header>
 
-      {/* Terminal */}
-      <div className="flex-1 overflow-hidden">
-        <TerminalPane
-          key={openedTabId}
-          sessionId={openedTab?.sessionId}
-          onSessionCreated={(sid) => handleSessionCreated(openedTabId, sid)}
-          onStatusUpdate={handleStatusUpdate}
-        />
+      {/* Terminal + optional file panel */}
+      <div className="flex-1 overflow-hidden flex">
+        <div className="flex-1 overflow-hidden">
+          <TerminalPane
+            key={openedTabId}
+            sessionId={openedTab?.sessionId}
+            onSessionCreated={(sid) => handleSessionCreated(openedTabId, sid)}
+            onStatusUpdate={handleStatusUpdate}
+          />
+        </div>
+        {filePanelOpen && <FilePanel token={token} />}
       </div>
     </div>
   );
