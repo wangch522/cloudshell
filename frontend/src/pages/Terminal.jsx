@@ -83,10 +83,18 @@ export default function Terminal() {
   const openedStatus = openedTab?.sessionId ? statuses[openedTab.sessionId] : null;
   const token = localStorage.getItem('cloudshell_token') || '';
 
-  // Card view
-  if (!openedTabId) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+  const statusDotColor = {
+    connected: 'bg-green-500',
+    connecting: 'bg-yellow-400',
+    disconnected: 'bg-gray-400',
+  }[openedStatus?.status || 'connecting'] || 'bg-yellow-400';
+
+  const inTerminalView = !!openedTabId;
+
+  return (
+    <div className="h-screen flex flex-col bg-gray-50">
+      {/* ── Card view ── */}
+      <div style={{ display: inTerminalView ? 'none' : 'flex' }} className="min-h-screen flex-col">
         <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
           <span className="text-lg font-semibold text-gray-800">CloudShell</span>
           <button
@@ -121,85 +129,67 @@ export default function Terminal() {
             </div>
           )}
         </main>
-        {/* Keep TerminalPanes mounted but hidden to preserve scrollback */}
-        <div className="hidden">
-          {tabs.map((tab) => (
-            <TerminalPane
-              key={tab.id}
-              sessionId={tab.sessionId}
-              onSessionCreated={(sid) => handleSessionCreated(tab.id, sid)}
-              onStatusUpdate={handleStatusUpdate}
-            />
-          ))}
-        </div>
       </div>
-    );
-  }
 
-  // Terminal detail view
-  const statusDotColor = {
-    connected: 'bg-green-500',
-    connecting: 'bg-yellow-400',
-    disconnected: 'bg-gray-400',
-  }[openedStatus?.status || 'connecting'] || 'bg-yellow-400';
-
-  return (
-    <div className="flex flex-col h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-3 flex-shrink-0">
-        <button
-          onClick={handleBack}
-          className="text-gray-500 hover:text-gray-800 font-medium text-sm px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-        >
-          ← 返回
-        </button>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${statusDotColor}`} />
-          <span className="font-semibold text-gray-800 text-sm">{openedTab?.title}</span>
-          {openedStatus?.cwd && (
-            <span className="font-mono text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded truncate">
-              {openedStatus.cwd}
-            </span>
-          )}
-        </div>
-        <div className="ml-auto flex items-center gap-2">
+      {/* ── Terminal view ── */}
+      <div style={{ display: inTerminalView ? 'flex' : 'none' }} className="flex-col h-screen">
+        <header className="bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-3 flex-shrink-0">
           <button
-            onClick={() => setFilePanelOpen((v) => !v)}
-            className={`text-sm px-2 py-1 rounded transition-colors ${
-              filePanelOpen
-                ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
-            }`}
+            onClick={handleBack}
+            className="text-gray-500 hover:text-gray-800 font-medium text-sm px-2 py-1 rounded hover:bg-gray-100 transition-colors"
           >
-            📁 文件
+            ← 返回
           </button>
-          <button
-            onClick={() => handleClose(openedTabId)}
-            className="text-gray-400 hover:text-red-500 text-sm px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-          >
-            关闭会话
-          </button>
-        </div>
-      </header>
-
-      <div className="flex-1 overflow-hidden flex">
-        <div className="flex-1 overflow-hidden relative">
-          {tabs.map((tab) => (
-            <div
-              key={tab.id}
-              className="absolute inset-0"
-              style={{ display: tab.id === openedTabId ? 'block' : 'none' }}
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${statusDotColor}`} />
+            <span className="font-semibold text-gray-800 text-sm">{openedTab?.title}</span>
+            {openedStatus?.cwd && (
+              <span className="font-mono text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded truncate">
+                {openedStatus.cwd}
+              </span>
+            )}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={() => setFilePanelOpen((v) => !v)}
+              className={`text-sm px-2 py-1 rounded transition-colors ${
+                filePanelOpen
+                  ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                  : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
+              }`}
             >
-              <TerminalPane
+              📁 文件
+            </button>
+            <button
+              onClick={() => handleClose(openedTabId)}
+              className="text-gray-400 hover:text-red-500 text-sm px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+            >
+              关闭会话
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-hidden flex">
+          {/* All TerminalPanes stay mounted; only the active one is visible */}
+          <div className="flex-1 overflow-hidden relative">
+            {tabs.map((tab) => (
+              <div
                 key={tab.id}
-                sessionId={tab.sessionId}
-                onSessionCreated={(sid) => handleSessionCreated(tab.id, sid)}
-                onStatusUpdate={handleStatusUpdate}
-                isVisible={tab.id === openedTabId}
-              />
-            </div>
-          ))}
+                className="absolute inset-0"
+                style={{ display: tab.id === openedTabId ? 'block' : 'none' }}
+              >
+                <TerminalPane
+                  key={tab.id}
+                  sessionId={tab.sessionId}
+                  onSessionCreated={(sid) => handleSessionCreated(tab.id, sid)}
+                  onStatusUpdate={handleStatusUpdate}
+                  isVisible={tab.id === openedTabId}
+                />
+              </div>
+            ))}
+          </div>
+          {filePanelOpen && <FilePanel token={token} />}
         </div>
-        {filePanelOpen && <FilePanel token={token} />}
       </div>
     </div>
   );
