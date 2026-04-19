@@ -6,6 +6,7 @@ const cors = require('cors');
 const path = require('path');
 const { authHandler, verifyToken } = require('./auth');
 const { registerTerminalHandlers } = require('./terminalHandler');
+const fileHandler = require('./fileHandler');
 
 const app = express();
 const server = http.createServer(app);
@@ -19,7 +20,10 @@ app.use(express.json());
 // Auth endpoint
 app.post('/api/auth', authHandler);
 
-// Serve frontend in production
+// File management routes
+app.use('/api/files', fileHandler);
+
+// Serve frontend in production (after API routes)
 const distPath = path.join(__dirname, '../../frontend/dist');
 app.use(express.static(distPath));
 app.get('*', (req, res) => {
