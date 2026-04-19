@@ -17,6 +17,8 @@ function createSession() {
     pty: ptyProcess,
     lastActive: Date.now(),
     disconnectTimer: null,
+    cwd: process.env.HOME || '~',
+    lastLine: '',
   });
   return sessionId;
 }
@@ -55,4 +57,12 @@ function touchSession(sessionId) {
   if (session) session.lastActive = Date.now();
 }
 
-module.exports = { createSession, getSession, startDisconnectTimer, clearDisconnectTimer, destroySession, touchSession };
+function updateSessionMeta(sessionId, { cwd, lastLine }) {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  if (cwd !== undefined) session.cwd = cwd;
+  if (lastLine !== undefined) session.lastLine = lastLine;
+  session.lastActive = Date.now();
+}
+
+module.exports = { createSession, getSession, startDisconnectTimer, clearDisconnectTimer, destroySession, touchSession, updateSessionMeta };
