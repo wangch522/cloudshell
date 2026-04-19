@@ -63,17 +63,10 @@ export default function FileContextMenu({ x, y, entry, currentPath, token, onClo
     onRefresh();
   }
 
-  const menuStyle = {
-    position: 'fixed',
-    top: y,
-    left: x,
-    zIndex: 1000,
-  };
-
   return (
     <div
       ref={menuRef}
-      style={menuStyle}
+      style={{ position: 'fixed', top: y, left: x, zIndex: 1000 }}
       className="bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[140px]"
     >
       {entry.type === 'file' && (
